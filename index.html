@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yepic Beauty Advisor - Public Demo v2.0</title>
+    <title>Yepic Beauty Advisor - Public Demo v2.1</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         .vending-slot {
@@ -65,7 +65,7 @@
         <div class="w-full md:w-1/2 p-8 flex flex-col">
             <h2 class="text-2xl font-bold text-gray-800 mb-6 flex justify-between items-center">
                 Interactive Vending Hardware
-                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">v2.0 Connected</span>
+                <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">v2.1 (TTS Fallback)</span>
             </h2>
             
             <!-- Protocol Log (Educational) -->
@@ -179,16 +179,23 @@
         // --- SEND TO AVATAR (Try to force speech) ---
         const sendToAvatar = (text) => {
             const iframe = document.getElementById('yepic-avatar');
-            if (!iframe) return;
             
-            // Attempt standard widget protocols
-            const payload = {
-                type: 'speak', // Common convention
-                text: text,
-                message: text
-            };
+            // 1. Try Widget Protocol (Best Effort)
+            if (iframe) {
+                iframe.contentWindow.postMessage({ type: 'speak', text: text }, '*');
+            }
+
+            // 2. FALLBACK: Browser TTS (Guaranteed Feedback)
+            // This ensures the user HEARS the response even if the widget ignores the event
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                // Try to find a female voice
+                const voices = window.speechSynthesis.getVoices();
+                const femaleVoice = voices.find(v => v.name.includes('Female') || v.name.includes('Samantha'));
+                if (femaleVoice) utterance.voice = femaleVoice;
+                window.speechSynthesis.speak(utterance);
+            }
             
-            iframe.contentWindow.postMessage(payload, '*');
             log(`⬆️ SENT TO AVATAR: "${text}"`, 'info');
         };
 

@@ -35,14 +35,20 @@
             </div>
             
             <!-- Config Bar -->
-            <div class="bg-gray-900 p-2 flex flex-col gap-2 border-b border-gray-800 text-xs">
-                <div class="flex gap-2 items-center">
-                    <span class="text-gray-400">Persona ID:</span>
-                    <input type="text" id="persona-id-input" value="692af42bb1e7ce2b98827e60" class="bg-gray-800 text-white border border-gray-700 rounded px-2 py-1 flex-1">
-                    <button onclick="updateAvatar()" class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-500">Load</button>
+            <div class="bg-gray-900 p-4 flex flex-col gap-3 border-b border-gray-800 text-xs shadow-md z-20">
+                <div class="flex flex-col gap-1">
+                    <label class="text-yellow-400 font-bold uppercase tracking-wider">⚠️ Configuration Required</label>
+                    <div class="text-gray-400">To make the avatar <strong>actually dispense</strong> when you speak, you must create a Persona in your Dashboard and paste the ID below.</div>
                 </div>
-                <div class="text-gray-500 text-[10px]">
-                    ℹ️ Create a persona in Yepic Dashboard with tool: <code>vend_sample(product_id)</code>
+                <div class="flex gap-2 items-center">
+                    <span class="text-gray-400 font-mono">ID:</span>
+                    <input type="text" id="persona-id-input" value="692af42bb1e7ce2b98827e60" class="bg-gray-800 text-white border border-gray-600 focus:border-blue-500 rounded px-3 py-2 flex-1 font-mono text-sm shadow-inner">
+                    <button onclick="updateAvatar()" class="bg-blue-600 text-white px-4 py-2 rounded font-bold hover:bg-blue-500 shadow-lg transition">LOAD PERSONA</button>
+                </div>
+                <div class="text-gray-500 text-[10px] flex items-center gap-2">
+                    <span class="bg-gray-800 px-1 rounded">Tool: vend_sample</span>
+                    <span>•</span>
+                    <span class="bg-gray-800 px-1 rounded">Param: product_id</span>
                 </div>
             </div>
 
@@ -167,12 +173,35 @@
             log(`🔄 Reloading Avatar with ID: ${id}`);
         };
 
+        // --- SEND TO AVATAR (Try to force speech) ---
+        const sendToAvatar = (text) => {
+            const iframe = document.getElementById('yepic-avatar');
+            if (!iframe) return;
+            
+            // Attempt standard widget protocols
+            const payload = {
+                type: 'speak', // Common convention
+                text: text,
+                message: text
+            };
+            
+            iframe.contentWindow.postMessage(payload, '*');
+            log(`⬆️ SENT TO AVATAR: "${text}"`, 'info');
+        };
+
         // --- SIMULATION LOGIC (Simulates the exact payload from Yepic) ---
         window.simulateToolCall = (productId) => {
-            // 1. Show Fake Avatar Speech
+            const productName = productId === 'beauty-serum' ? 'Beauty Serum' : 'Hydra Cream';
+            
+            // 1. Force Avatar to "Speak" (Simulation)
+            // Note: If the iframe supports inbound events, this will make it talk.
+            // If not, we still show the bubble.
             const msgEl = document.getElementById('avatar-message');
-            msgEl.innerText = `💬 "I recommend the ${productId === 'beauty-serum' ? 'Beauty Serum' : 'Hydra Cream'}!"`;
+            msgEl.innerText = `💬 "${productName} coming right up!"`;
             msgEl.classList.remove('hidden');
+            
+            // Try to command the actual widget (Best Effort)
+            sendToAvatar(`I am dispensing the ${productName} now.`);
 
             setTimeout(() => {
                 // 2. Simulate the INCOMING EVENT from the LLM

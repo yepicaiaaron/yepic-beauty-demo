@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yepic Beauty Advisor - Public Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .vending-slot {
+            transition: all 0.5s ease;
+        }
+        .vending-slot.active {
+            background-color: #4ade80;
+            transform: scale(1.05);
+        }
+        .product {
+            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translateY(-200%);
+            opacity: 0;
+        }
+        .product.dispensed {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl overflow-hidden flex flex-col md:flex-row">
+        
+        <!-- Left Panel: Avatar Interface -->
+        <div class="w-full md:w-1/2 bg-black relative h-[600px]">
+            <div class="absolute top-4 left-4 z-10 bg-white/10 backdrop-blur-md text-white px-3 py-1 rounded-full text-xs font-bold border border-white/20">
+                LIVE DEMO
+            </div>
+            
+            <!-- YEPIC EMBED -->
+            <iframe 
+                id="yepic-avatar"
+                src="https://embed.yepic.ai/embed/692af42bb1e7ce2b98827e60?key=b710c751d7888e831686a2938dd09c54&type=widget"
+                class="w-full h-full border-0"
+                allow="microphone; camera; autoplay"
+            ></iframe>
+        </div>
+
+        <!-- Right Panel: Vending Hardware Simulation -->
+        <div class="w-full md:w-1/2 p-8 flex flex-col">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Interactive Vending Hardware</h2>
+            
+            <!-- Status Log -->
+            <div class="bg-gray-50 rounded-lg p-4 mb-6 h-48 overflow-y-auto border border-gray-200 font-mono text-xs" id="console-log">
+                <div class="text-gray-400">// System Ready... waiting for avatar trigger</div>
+            </div>
+
+            <!-- Vending Tray -->
+            <div class="mt-auto border-t pt-6">
+                <div class="text-sm font-semibold text-gray-500 mb-4 uppercase tracking-wider">Dispense Tray</div>
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Product A -->
+                    <div id="slot-beauty-serum" class="vending-slot border-2 border-dashed border-gray-300 rounded-xl p-4 h-32 flex flex-col items-center justify-center relative overflow-hidden bg-gray-50">
+                        <span class="text-gray-400 text-xs mb-2">SLOT A</span>
+                        <div class="product w-16 h-16 bg-purple-500 rounded-lg shadow-lg flex items-center justify-center text-white font-bold text-xs text-center p-1">
+                            Beauty Serum
+                        </div>
+                    </div>
+
+                    <!-- Product B -->
+                    <div id="slot-moisturizer" class="vending-slot border-2 border-dashed border-gray-300 rounded-xl p-4 h-32 flex flex-col items-center justify-center relative overflow-hidden bg-gray-50">
+                        <span class="text-gray-400 text-xs mb-2">SLOT B</span>
+                        <div class="product w-16 h-16 bg-blue-500 rounded-lg shadow-lg flex items-center justify-center text-white font-bold text-xs text-center p-1">
+                            Hydra Cream
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulation Controls (For Testing) -->
+            <div class="mt-6 pt-4 border-t border-gray-100">
+                <p class="text-xs text-gray-400 mb-2">🛠 DEBUG CONTROLS (Use if Avatar doesn't trigger)</p>
+                <button onclick="simulateToolCall('beauty-serum')" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-1 rounded text-xs mr-2 transition">
+                    Simulate: Vend Serum
+                </button>
+                <button onclick="simulateToolCall('moisturizer')" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-1 rounded text-xs transition">
+                    Simulate: Vend Cream
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-8 text-center text-gray-400 text-sm">
+        Powered by <strong>Yepic AI</strong> • Realtime Avatar-Hardware Bridge
+    </div>
+
+    <script>
+        const log = (msg, type = 'info') => {
+            const consoleEl = document.getElementById('console-log');
+            const entry = document.createElement('div');
+            entry.className = type === 'event' ? 'text-blue-600 font-bold mt-2' : 'text-gray-600';
+            entry.innerText = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            consoleEl.appendChild(entry);
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        };
+
+        const dispenseProduct = (productId) => {
+            const slot = document.getElementById(`slot-${productId}`);
+            if (!slot) {
+                log(`Error: Slot for ${productId} not found`, 'error');
+                return;
+            }
+
+            log(`⚡ HARDWARE TRIGGER: Dispensing ${productId}...`, 'event');
+            
+            // 1. Activate Slot
+            slot.classList.add('active');
+            
+            // 2. Drop Product Animation
+            setTimeout(() => {
+                const product = slot.querySelector('.product');
+                product.classList.add('dispensed');
+                log(`✅ SUCCESS: ${productId} has been dispensed.`, 'success');
+            }, 500);
+
+            // 3. Reset after 5s
+            setTimeout(() => {
+                slot.classList.remove('active');
+                const product = slot.querySelector('.product');
+                product.classList.remove('dispensed');
+            }, 5000);
+        };
+
+        // --- SIMULATION LOGIC ---
+        window.simulateToolCall = (productId) => {
+            log(`🛠 DEBUG: Manually triggering vend for ${productId}`);
+            dispenseProduct(productId);
+        };
+
+        // --- REAL EVENT LISTENER ---
+        window.addEventListener('message', (event) => {
+            // Verify origin if possible (skipped for demo flexibility)
+            if (!event.data) return;
+
+            // Log raw messages for debugging
+            // console.log("Yepic Event:", event.data);
+
+            // Handle Tool Call Events
+            // Note: Adapting to potential event structures based on standard practices
+            // Schema assumed: { type: "tool_call", tool: "vend_sample", params: { product_id: "..." } }
+            
+            const { type, tool, tool_name, parameters, params } = event.data;
+
+            if (type === 'tool_call' || type === 'function_call') {
+                const name = tool || tool_name;
+                const p = parameters || params || {};
+                
+                log(`📡 RECEIVED: Tool Call '${name}'`, 'event');
+
+                if (name === 'vend_sample' || name === 'vend_product') {
+                    const pid = p.product_id || p.productId;
+                    dispenseProduct(pid);
+                }
+            }
+        });
+
+        log("System initialized. Listening for Yepic events...");
+    </script>
+</body>
+</html>

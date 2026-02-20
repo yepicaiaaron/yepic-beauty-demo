@@ -35,10 +35,15 @@
             </div>
             
             <!-- Config Bar -->
-            <div class="bg-gray-900 p-2 flex gap-2 items-center text-xs border-b border-gray-800">
-                <span class="text-gray-400">Persona ID:</span>
-                <input type="text" id="persona-id-input" value="692af42bb1e7ce2b98827e60" class="bg-gray-800 text-white border border-gray-700 rounded px-2 py-1 flex-1">
-                <button onclick="updateAvatar()" class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-500">Load</button>
+            <div class="bg-gray-900 p-2 flex flex-col gap-2 border-b border-gray-800 text-xs">
+                <div class="flex gap-2 items-center">
+                    <span class="text-gray-400">Persona ID:</span>
+                    <input type="text" id="persona-id-input" value="692af42bb1e7ce2b98827e60" class="bg-gray-800 text-white border border-gray-700 rounded px-2 py-1 flex-1">
+                    <button onclick="updateAvatar()" class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-500">Load</button>
+                </div>
+                <div class="text-gray-500 text-[10px]">
+                    ℹ️ Create a persona in Yepic Dashboard with tool: <code>vend_sample(product_id)</code>
+                </div>
             </div>
 
             <!-- YEPIC EMBED -->
